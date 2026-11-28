@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PyData Lab</title>
+<meta name="description" content="เรียน Python สำหรับ Data Science ด้วยการเขียนโค้ดจริงในเบราว์เซอร์ NumPy, pandas, Matplotlib พร้อมแบบฝึกตรวจอัตโนมัติและด่านทดสอบแต่ละระดับ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#map" aria-label="PyData Lab หน้าเส้นทางการเรียน">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path class="ax" d="M4 3v21h21" fill="none" stroke-width="2"/><rect class="b1" x="8" y="14" width="4" height="8" rx="1"/><rect class="b1" x="14" y="9" width="4" height="13" rx="1"/><circle class="b2" cx="22" cy="6" r="3"/></svg>
+      <span>PyData<b>Lab</b></span>
+    </a>
+    <nav class="nav" aria-label="เมนูหลัก">
+      <a href="#map" data-nav="map">เส้นทาง</a>
+      <a href="#play" data-nav="play">สนามฝึก</a>
+    </nav>
+    <div class="top-right">
+      <span class="rt" id="rt" data-state="loading" title="สถานะ Python"><i></i><span id="rtText">กำลังโหลด Python…</span></span>
+      <span class="xp" id="xp" title="คะแนนประสบการณ์">0 XP</span>
+      <button class="icon-btn" id="btnSettings" type="button" aria-label="ตั้งค่า">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4-2-1.6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="view-map" class="view-map" hidden></section>
+
+  <section id="view-work" class="view-work" hidden>
+    <div class="work-head">
+      <div class="wh-title">
+        <span class="lv-badge" id="wBadge"></span>
+        <h1 id="wTitle"></h1>
+      </div>
+      <nav class="stepper" id="wSteps" aria-label="บทเรียนในระดับนี้"></nav>
+    </div>
+    <div class="work">
+      <article class="doc" id="wDoc"></article>
+      <section class="ide" aria-label="ตัวแก้โค้ดและผลลัพธ์">
+        <div class="ide-bar">
+          <span class="file">main.py</span>
+          <span class="spacer"></span>
+          <button class="btn sm ghost" id="btnReset" type="button">รีเซ็ตโค้ด</button>
+          <button class="btn sm danger" id="btnStop" type="button" hidden>หยุด</button>
+          <button class="btn sm" id="btnRun" type="button" title="Ctrl+Enter">รัน</button>
+          <button class="btn sm primary" id="btnSubmit" type="button" title="Ctrl+Shift+Enter">ส่งตรวจ</button>
+        </div>
+        <div class="editor" id="editor"></div>
+        <div class="console">
+          <div class="con-head"><span>ผลลัพธ์</span><span class="con-meta" id="conMeta"></span><button class="link-btn" id="btnClear" type="button">ล้าง</button></div>
+          <div class="con-out" id="conOut" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head"><h2 id="sheetTitle">ตั้งค่า</h2><button class="icon-btn" type="button" data-close aria-label="ปิด">✕</button></div>
+    <label class="switch"><input type="checkbox" id="optTeacher"><span><b>โหมดครู</b><small>ปลดล็อกทุกระดับ ดูเฉลยได้ทันที และตรวจเฉลยของทุกข้อได้</small></span></label>
+    <div id="teacherTools" class="teacher-tools" hidden>
+      <button class="btn sm" id="btnSelfTest" type="button">ตรวจเฉลยทุกข้อ</button>
+      <p class="muted small">รันเฉลยของทุกข้อกับชุดตรวจ ใช้ตรวจว่าโจทย์ที่เพิ่มเองใน content.js ถูกต้อง</p>
+      <div id="selfTestOut" class="selftest"></div>
+    </div>
+    <div class="danger-zone">
+      <button class="btn sm ghost" id="btnResetAll" type="button">ลบความคืบหน้าทั้งหมด</button>
+      <span id="resetConfirm" hidden>ลบ XP โค้ดที่เขียนไว้ และสถานะทุกข้อ แน่ใจไหม <button class="btn sm danger" id="btnResetYes" type="button">ลบเลย</button> <button class="btn sm ghost" id="btnResetNo" type="button">ยกเลิก</button></span>
+    </div>
+    <p class="muted small" id="aboutRt">Python รันในเบราว์เซอร์ด้วย Pyodide ความคืบหน้าเก็บไว้ในเบราว์เซอร์นี้เท่านั้น</p>
+  </div>
+</div>
+
+<!-- Runs once inside the Python worker. _pdl_run() executes the learner's code, then the hidden checks. -->
+<script type="text/x-python" id="py-runner">
+import sys, io, ast, json, base64, linecache, traceback, warnings, builtins, os
+
+os.environ["MPLBACKEND"] = "Agg"
+warnings.filterwarnings("ignore", message=".*non-interactive.*")
+warnings.filterwarnings("ignore", message=".*Glyph.*missing from.*")
+USER_FILE = "<โค้ดของคุณ>"
+
+
+def _no_input(*args, **kwargs):
+    raise RuntimeError("ในเว็บนี้ใช้ input() ไม่ได้ ให้กำหนดค่าลงในตัวแปรตรง ๆ แทน")
+
+
+builtins.input = _no_input
+
+
+class _Tee(io.TextIOBase):
+    def __init__(self, a, b):
+        self.a, self.b = a, b
+
+    def writable(self):
+        return True
+
+    def write(self, s):
+        self.a.write(s)
+        self.b.write(s)
+        return len(s)
+
+    def flush(self):
+        try:
+            self.a.flush()
+        except Exception:
+            pass
+
+
+def _format_error(e):
+    # Keep only the learner's own frames so the traceback points at their lines.
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == USER_FILE])
+    te.__cause__ = te.__context__ = None
+    return "".join(te.format()).rstrip()
+
+
+def _mpl_reset():
+    if "matplotlib.pyplot" in sys.modules:
+        import matplotlib.pyplot as plt
+        plt.close("all")
+        plt.style.use("default")
+
+
+def _grab_figures():
+    if "matplotlib.pyplot" not in sys.modules:
+        return []
+    import matplotlib.pyplot as plt
+    images = []
+    for num in plt.get_fignums()[:6]:
+        buf = io.BytesIO()
+        plt.figure(num).savefig(buf, format="png", dpi=100, bbox_inches="tight")
+        images.append(base64.b64encode(buf.getvalue()).decode("ascii"))
+    plt.close("all")
+    return images
+
+
+def _show_value(v, result):
+    if v is None or type(v).__name__ == "Figure":
+        return
+    try:
+        text = repr(v)
+    except Exception as e:
+        text = f"<แสดงค่าไม่ได้: {e}>"
+    result["value"] = text if len(text) <= 8000 else text[:8000] + "\n…"
+    html = getattr(v, "_repr_html_", None)
+    if callable(html) and not isinstance(v, type):
+        try:
+            result["value_html"] = html()
+        except Exception:
+            pass
+
+
+def _helpers(checks, g):
+    def check(label, cond, hint=""):
+        try:
+            ok, err = bool(cond() if callable(cond) else cond), None
+        except Exception as e:
+            ok, err = False, f"{type(e).__name__}: {e}"
+        checks.append({"label": label, "ok": ok, "hint": "" if ok else hint, "error": err})
+        return ok
+
+    def approx(a, b, tol=1e-6):
+        return abs(float(a) - float(b)) <= tol
+
+    def all_axes():
+        if "matplotlib.pyplot" not in sys.modules:
+            return []
+        import matplotlib.pyplot as plt
+        return [ax for n in plt.get_fignums() for ax in plt.figure(n).axes]
+
+    def has(name):
+        return name in g and g[name] is not Ellipsis
+
+    def frame_equal(a, b, ordered=True):
+        # Same columns, rows and values (numbers within 1e-6); the index is ignored.
+        import pandas as pd
+        if not isinstance(a, pd.DataFrame) or list(a.columns) != list(b.columns) or len(a) != len(b):
+            return False
+        a, b = a.reset_index(drop=True), b.reset_index(drop=True)
+        if not ordered:
+            a = a.sort_values(list(a.columns)).reset_index(drop=True)
+            b = b.sort_values(list(b.columns)).reset_index(drop=True)
+        try:
+            pd.testing.assert_frame_equal(a, b, check_dtype=False, check_exact=False, rtol=1e-6, atol=1e-6)
+            return True
+        except AssertionError:
+            return False
+
+    return {"check": check, "approx": approx, "all_axes": all_axes, "has": has, "frame_equal": frame_equal}
+
+
+def _pdl_run(code, setup, tests):
+    result = {"ok": True, "error": None, "value": None, "value_html": None,
+              "figures": [], "checks": [], "test_error": None}
+    _mpl_reset()
+    g = {"__name__": "__main__", "__builtins__": builtins}
+    captured = io.StringIO()
+    real_stdout = sys.stdout
+    sys.stdout = _Tee(real_stdout, captured)
+    try:
+        if setup:
+            exec(compile(setup, "<setup>", "exec"), g)
+        linecache.cache[USER_FILE] = (len(code), None, code.splitlines(True), USER_FILE)
+        tree = ast.parse(code, USER_FILE)
+        last = None
+        if tree.body and isinstance(tree.body[-1], ast.Expr):
+            last = ast.Expression(tree.body.pop().value)
+        exec(compile(tree, USER_FILE, "exec"), g)
+        if last is not None:
+            _show_value(eval(compile(last, USER_FILE, "eval"), g), result)
+    except BaseException as e:
+        result["ok"] = False
+        result["error"] = _format_error(e)
+    finally:
+        try:
+            sys.stdout.flush()
+        except Exception:
+            pass
+        sys.stdout = real_stdout
+    if tests:
+        checks = []
+        g["_stdout"] = captured.getvalue()
+        g.update(_helpers(checks, g))
+        try:
+            exec(compile(tests, "<tests>", "exec"), g)
+        except BaseException as e:
+            result["test_error"] = f"{type(e).__name__}: {e}"
+        result["checks"] = checks
+    try:
+        result["figures"] = _grab_figures()
+    except Exception as e:
+        result["error"] = (result["error"] + "\n" if result["error"] else "") + f"วาดกราฟไม่สำเร็จ: {e}"
+    return json.dumps(result)
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="data.js"></script>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
